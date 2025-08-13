@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Blockchain Games</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+  <style>
+    body { font-family: sans-serif; background: #f5f5f5; padding: 20px; }
+    h1, h2 { color: #333; }
+    .game { background: #fff; padding: 15px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+    button { padding: 8px 12px; margin-top: 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>🎲 Blockchain Games</h1>
+  <button onclick="connectWallet()">🔌 Connect Wallet</button>
+  <p id="wallet">Wallet not connected</p>
+
+  <div class="game">
+    <h2>🪙 Coin Flip (49.5%)</h2>
+    <select id="coinChoice">
+      <option value="0">Heads</option>
+      <option value="1">Tails</option>
+    </select>
+    <input type="number" id="coinBet" placeholder="Bet in ETH" step="0.001">
+    <button onclick="playCoinFlip()">Play Coin Flip</button>
+  </div>
+
+  <div class="game">
+    <h2>✊ Rock Paper Scissors (32.6%)</h2>
+    <select id="rpsChoice">
+      <option value="0">Rock</option>
+      <option value="1">Paper</option>
+      <option value="2">Scissors</option>
+    </select>
+    <input type="number" id="rpsBet" placeholder="Bet in ETH" step="0.001">
+    <button onclick="playRPS()">Play RPS</button>
+  </div>
+
+  <div class="game">
+    <h2>🎲 Dice Roll (16.3%)</h2>
+    <select id="diceChoice">
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="6">6</option>
+    </select>
+    <input type="number" id="diceBet" placeholder="Bet in ETH" step="0.001">
+    <button onclick="playDice()">Play Dice</button>
+  </div>
+
+  <div class="game">
+    <h2>💰 Withdraw Winnings</h2>
+    <button onclick="withdraw()">Withdraw</button>
+  </div>
+
+  <script>
+    let provider, signer, contract;
+
+    const CONTRACT_ADDRESS = "YOUR_DEPLOYED_CONTRACT_ADDRESS_HERE";
+
+    const CONTRACT_ABI = [ /* Paste ABI here (from compiled contract) */ ];
+
+    async function connectWallet() {
+      if (!window.ethereum) {
+        alert("Install MetaMask");
+        return;
+      }
+
+      provider = new ethers.providers.Web3Provider(window.ethereum);
+      await provider.send("eth_requestAccounts", []);
+      signer = provider.getSigner();
+
+      const address = await signer.getAddress();
+      document.getElementById("wallet").innerText = `Connected: ${address}`;
+
+      contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+    }
+
+    async function playCoinFlip() {
+      const choice = parseInt(document.getElementById("coinChoice").value);
+      const bet = ethers.utils.parseEther(document.getElementById("coinBet").value);
+      const tx = await contract.playCoinFlip(choice, { value: bet });
+      await tx.wait();
+      alert("Coin flip submitted!");
+    }
+
+    async function playRPS() {
+      const choice = parseInt(document.getElementById("rpsChoice").value);
+      const bet = ethers.utils.parseEther(document.getElementById("rpsBet").value);
+      const tx = await contract.playRPS(choice, { value: bet });
+      await tx.wait();
+      alert("RPS submitted!");
+    }
+
+    async function playDice() {
+      const guess = parseInt(document.getElementById("diceChoice").value);
+      const bet = ethers.utils.parseEther(document.getElementById("diceBet").value);
+      const tx = await contract.playDice(guess, { value: bet });
+      await tx.wait();
+      alert("Dice roll submitted!");
+    }
+
+    async function withdraw() {
+      const tx = await contract.withdrawWinnings();
+      await tx.wait();
+      alert("Winnings withdrawn!");
+    }
+  </script>
+</body>
+</html>
+
